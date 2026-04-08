@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Omar's Elite Game - Background & Search</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        body { background: #000; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* ব্যাকগ্রাউন্ড কন্টেইনার ফিক্স */
+        #bgContainer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; z-index: -1; opacity: 0.7; transition: 0.5s; }
+        
+        /* সার্চ বক্স স্টাইল */
+        .search-container { position: absolute; top: 10px; width: 90%; display: flex; gap: 5px; z-index: 100; }
+        .search-input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #ff1a1a; background: rgba(0,0,0,0.8); color: #fff; outline: none; }
+        .search-btn { background: #ff1a1a; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        .top-nav { margin-top: 60px; width: 95%; display: flex; flex-direction: column; align-items: center; z-index: 10; }
+        .stats-panel { margin-top: 10px; display: flex; gap: 10px; background: rgba(0,0,0,0.9); padding: 8px 15px; border-radius: 12px; border: 2px solid #ff1a1a; font-size: 14px; font-weight: bold; }
+        
+        .board { display: grid; grid-template-columns: repeat(3, 90px); gap: 10px; margin: 15px 0; border: 4px solid #ff1a1a; padding: 10px; border-radius: 20px; background: rgba(0,0,0,0.6); }
+        .cell { width: 90px; height: 90px; background: rgba(255,255,255,0.05); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; }
+        
+        .btn-group { display: flex; gap: 10px; }
+        .btn { background: #ff1a1a; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .shop-btn { background: #ff9f1c; }
+
+        /* শপ প্যানেল ডিজাইন */
+        #shopPanel { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 3000; display: none; flex-direction: column; align-items: center; overflow-y: auto; padding-top: 20px; }
+        .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 20px; }
+        .shop-item { background: #111; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #ff9f1c; }
+        .shop-item img { width: 100px; height: 120px; object-fit: cover; border-radius: 5px; margin-bottom: 10px; }
+        .price-tag { color: #ff9f1c; font-weight: bold; display: block; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="bgContainer"></div>
+
+    <div class="search-container">
+        <input type="text" id="friendSearch" class="search-input" placeholder="বন্ধুর ১১ ডিজিট আইডি দিন">
+        <button class="search-btn" onclick="searchFriend()">সার্চ</button>
+    </div>
+
+    <div class="top-nav">
+        <div style="font-size: 12px; color: #44ff44;" id="idDisplay">আপনার আইডি: 13931493787</div>
+        <div class="stats-panel">
+            <span>Omar Faruk</span>
+            <span>Lvl: <span id="lvl">5</span></span>
+            <span>$: <span id="coin">16000</span></span>
+        </div>
+    </div>
+
+    <div class="board" id="gameBoard">
+        <div class="cell" onclick="play(0)"></div>
+        <div class="cell" onclick="play(1)"></div>
+        <div class="cell" onclick="play(2)"></div>
+        <div class="cell" onclick="play(3)"></div>
+        <div class="cell" onclick="play(4)"></div>
+        <div class="cell" onclick="play(5)"></div>
+        <div class="cell" onclick="play(6)"></div>
+        <div class="cell" onclick="play(7)"></div>
+        <div class="cell" onclick="play(8)"></div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn" onclick="reset()">রিসেট</button>
+        <button class="btn shop-btn" onclick="toggleShop(true)">🛒 শপ (Shop)</button>
+    </div>
+
+    <div id="shopPanel">
+        <h2 style="color: #ff9f1c;">Background Shop</h2>
+        <div class="shop-grid">
+            <div class="shop-item">
+                <img src="1000005895.jpg" alt="BG 1">
+                <span class="price-tag">10,000 Coins</span>
+                <button class="btn" id="buy1" onclick="buyTheme(1, 10000, '1000005895.jpg')">কিনুন</button>
+            </div>
+            <div class="shop-item">
+                <img src="1000005894.jpg" alt="BG 2">
+                <span class="price-tag">20,000 Coins</span>
+                <button class="btn" id="buy2" onclick="buyTheme(2, 20000, '1000005894.jpg')">কিনুন</button>
+            </div>
+            <div class="shop-item">
+                <img src="1000005893.jpg" alt="BG 3">
+                <span class="price-tag">30,000 Coins</span>
+                <button class="btn" id="buy3" onclick="buyTheme(3, 30000, '1000005893.jpg')">কিনুন</button>
+            </div>
+            <div class="shop-item">
+                <img src="1000005892.jpg" alt="BG 4">
+                <span class="price-tag">40,000 Coins</span>
+                <button class="btn" id="buy4" onclick="buyTheme(4, 40000, '1000005892.jpg')">কিনুন</button>
+            </div>
+            <div class="shop-item">
+                <img src="1000005891.jpg" alt="BG 5">
+                <span class="price-tag">50,000 Coins</span>
+                <button class="btn" id="buy5" onclick="buyTheme(5, 50000, '1000005891.jpg')">কিনুন</button>
+            </div>
+        </div>
+        <button class="btn" style="margin: 20px; background: #ff1a1a;" onclick="toggleShop(false)">ফিরে যান</button>
+    </div>
+
+    <script>
+        let coins = parseInt(localStorage.getItem('omar_coins')) || 16000;
+        let ownedThemes = JSON.parse(localStorage.getItem('omar_themes')) || [];
+
+        // ব্যাকগ্রাউন্ড সেট করার মেইন ফাংশন
+        function setBackground(url) {
+            const bgContainer = document.getElementById('bgContainer');
+            bgContainer.style.backgroundImage = `url('${url}')`;
+            localStorage.setItem('omar_active_bg', url);
+        }
+
+        // শুরুতে সেভ করা ব্যাকগ্রাউন্ড লোড
+        const savedBg = localStorage.getItem('omar_active_bg') || '1000005895.jpg';
+        setBackground(savedBg);
+
+        function updateUI() {
+            document.getElementById('coin').innerText = coins;
+            ownedThemes.forEach(id => {
+                let btn = document.getElementById('buy'+id);
+                if(btn) {
+                    btn.innerText = "ব্যবহার করুন";
+                    btn.style.background = "#44ff44";
+                }
+            });
+            localStorage.setItem('omar_coins', coins);
+        }
+        updateUI();
+
+        function buyTheme(id, price, url) {
+            if (ownedThemes.includes(id)) {
+                setBackground(url);
+                toggleShop(false);
+                return;
+            }
+            if (coins >= price) {
+                coins -= price;
+                ownedThemes.push(id);
+                localStorage.setItem('omar_themes', JSON.stringify(ownedThemes));
+                setBackground(url);
+                alert("সফলভাবে কেনা হয়েছে!");
+                toggleShop(false);
+                updateUI();
+            } else {
+                alert("পর্যাপ্ত কয়েন নেই!");
+            }
+        }
+
+        function searchFriend() {
+            let id = document.getElementById('friendSearch').value;
+            if(id.length === 11) {
+                alert("প্লেয়ার আইডি " + id + " খোঁজা হচ্ছে...");
+            } else {
+                alert("দয়া করে সঠিক ১১ ডিজিটের আইডি দিন।");
+            }
+        }
+
+        function toggleShop(show) { document.getElementById('shopPanel').style.display = show ? 'flex' : 'none'; }
+        
+        let board = ["", "", "", "", "", "", "", "", ""];
+        function play(i) { if(board[i]==="") { board[i]="X"; draw(); } }
+        function draw() { 
+            const cells = document.querySelectorAll('.cell');
+            board.forEach((v, i) => cells[i].innerText = v);
+        }
+        function reset() { board = ["", "", "", "", "", "", "", "", ""]; draw(); }
+    </script>
+</body>
+</html>;
+    
+
